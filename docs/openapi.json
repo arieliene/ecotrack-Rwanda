@@ -1,0 +1,101 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Rwanda Waste Management API",
+    "version": "1.0.0",
+    "description": "REST API for waste reporting, zone management and collection tasks."
+  },
+  "servers": [{ "url": "http://localhost:3000", "description": "Local development" }],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    }
+  },
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/health": {
+      "get": { "security": [], "summary": "Health check", "responses": { "200": { "description": "API is operational" } } }
+    },
+    "/api/auth/register": {
+      "post": {
+        "security": [],
+        "summary": "Register a resident",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["name", "email", "password"], "properties": { "name": { "type": "string" }, "email": { "type": "string", "format": "email" }, "password": { "type": "string", "minLength": 8 } } } } } },
+        "responses": { "201": { "description": "Account created" }, "400": { "description": "Validation error" }, "409": { "description": "Email already exists" } }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "security": [],
+        "summary": "Login",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["email", "password"], "properties": { "email": { "type": "string" }, "password": { "type": "string" } } } } } },
+        "responses": { "200": { "description": "JWT token returned" }, "401": { "description": "Invalid credentials" } }
+      }
+    },
+    "/api/auth/me": {
+      "get": { "summary": "Current user", "responses": { "200": { "description": "Authenticated user" }, "401": { "description": "Missing or invalid token" } } }
+    },
+    "/api/collectors": {
+      "get": {
+        "summary": "List collectors and their zone coverage (admin)",
+        "parameters": [
+          { "name": "zone_id", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1 }, "description": "Return only collectors assigned to this zone" }
+        ],
+        "responses": { "200": { "description": "Collector list with assigned zones" }, "400": { "description": "Invalid zone filter" }, "403": { "description": "Admin access required" } }
+      }
+    },
+    "/api/collectors/{id}/zones": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+      "put": {
+        "summary": "Replace collector zone coverage (admin)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["zone_ids"],
+                "properties": {
+                  "zone_ids": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "uniqueItems": true, "maxItems": 100 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Collector coverage updated" }, "400": { "description": "Invalid zones" }, "403": { "description": "Admin access required" }, "404": { "description": "Collector not found" } }
+      }
+    },
+    "/api/zones": {
+      "get": { "summary": "List zones", "responses": { "200": { "description": "Zone list" } } },
+      "post": { "summary": "Create zone (admin)", "responses": { "201": { "description": "Zone created" }, "403": { "description": "Forbidden" } } }
+    },
+    "/api/zones/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": { "summary": "Get zone", "responses": { "200": { "description": "Zone found" }, "404": { "description": "Not found" } } },
+      "put": { "summary": "Update zone (admin)", "responses": { "200": { "description": "Zone updated" } } },
+      "delete": { "summary": "Delete zone (admin)", "responses": { "204": { "description": "Zone deleted" }, "409": { "description": "Zone is in use" } } }
+    },
+    "/api/reports": {
+      "get": { "summary": "List reports; residents see only their reports", "responses": { "200": { "description": "Report list" } } },
+      "post": { "summary": "Create waste report", "responses": { "201": { "description": "Report created" }, "400": { "description": "Validation error" } } }
+    },
+    "/api/reports/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": { "summary": "Get report", "responses": { "200": { "description": "Report found" }, "403": { "description": "Forbidden" }, "404": { "description": "Not found" } } },
+      "put": { "summary": "Update report", "responses": { "200": { "description": "Report updated" } } },
+      "delete": { "summary": "Delete report", "responses": { "204": { "description": "Report deleted" } } }
+    },
+    "/api/reports/{id}/status": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "patch": { "summary": "Update report status (admin/collector)", "responses": { "200": { "description": "Status updated" }, "403": { "description": "Forbidden" } } }
+    },
+    "/api/tasks": {
+      "get": { "summary": "List collection tasks", "responses": { "200": { "description": "Task list" } } },
+      "post": { "summary": "Create collection task (admin; collector must cover report zone)", "responses": { "201": { "description": "Task created" }, "400": { "description": "Invalid collector or zone coverage" }, "409": { "description": "Task already exists" } } }
+    },
+    "/api/tasks/{id}/status": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "patch": { "summary": "Update collection task status", "responses": { "200": { "description": "Task updated" }, "403": { "description": "Forbidden" } } }
+    }
+  }
+}
