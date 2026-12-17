@@ -5,7 +5,7 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
+   "start": "node src/db/seed.js && node src/server.js",
     "test": "node --test",
     "db:migrate": "node src/db/migrate.js",
     "db:seed": "node src/db/seed.js"
