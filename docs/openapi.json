@@ -5,7 +5,12 @@
     "version": "1.0.0",
     "description": "REST API for waste reporting, zone management and collection tasks."
   },
-  "servers": [{ "url": "http://localhost:3000", "description": "Local development" }],
+  "servers": [
+  {
+    "url": "/",
+    "description": "Current server"
+  }
+],
   "components": {
     "securitySchemes": {
       "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
